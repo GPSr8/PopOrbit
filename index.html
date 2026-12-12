@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pop Orbit — Aim. Pop. Outsmart the AI.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fredoka:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Decorative floating background bubbles -->
+  <div class="bg-bubbles" aria-hidden="true">
+    <span class="bg-bubble b1"></span>
+    <span class="bg-bubble b2"></span>
+    <span class="bg-bubble b3"></span>
+    <span class="bg-bubble b4"></span>
+    <span class="bg-bubble b5"></span>
+    <span class="bg-bubble b6"></span>
+    <span class="bg-bubble b7"></span>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <nav class="nav-glass" aria-label="Primary navigation">
+      <a href="#start-screen" class="brand-logo">
+        <span class="logo-orb" aria-hidden="true"></span>
+        <span>Pop Orbit</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#game-section">Play</a></li>
+        <li><a href="#how-to-play">How to Play</a></li>
+        <li><a href="#meet-ai">Meet the AI</a></li>
+      </ul>
+      <button
+        type="button"
+        id="btn-sound-nav"
+        class="icon-pill-btn"
+        aria-label="Toggle sound effects"
+        aria-pressed="true"
+        title="Toggle sound"
+      >
+        <span class="sound-icon" aria-hidden="true">🔊</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. START SCREEN -->
+    <section id="start-screen" class="section start-section">
+      <div class="glass-card hero-card">
+        <div class="hero-bubbles" aria-hidden="true">
+          <span class="candy-orb orb-coral"></span>
+          <span class="candy-orb orb-yellow"></span>
+          <span class="candy-orb orb-mint"></span>
+          <span class="candy-orb orb-sky"></span>
+          <span class="candy-orb orb-violet"></span>
+          <span class="candy-orb orb-orange"></span>
+        </div>
+
+        <p class="eyebrow-pill">Arcade Puzzle + Live AI</p>
+        <h1 class="hero-title">Pop Orbit</h1>
+        <p class="hero-tagline">Aim. Pop. Outsmart the AI.</p>
+
+        <div class="start-controls">
+          <!-- Difficulty Selector -->
+          <div class="control-group" role="group" aria-labelledby="diff-label">
+            <span id="diff-label" class="control-label">Starting Difficulty</span>
+            <div class="segmented-pills" id="difficulty-selector">
+              <button type="button" class="seg-btn" data-difficulty="chill" aria-pressed="false">
+                Chill
+              </button>
+              <button type="button" class="seg-btn active" data-difficulty="normal" aria-pressed="true">
+                Normal
+              </button>
+              <button type="button" class="seg-btn" data-difficulty="hard" aria-pressed="false">
+                Hard
+              </button>
+            </div>
+          </div>
+
+          <!-- Toggles Row: Sound & Watch AI Play -->
+          <div class="toggles-row">
+            <button
+              type="button"
+              id="btn-sound-start"
+              class="pill-toggle active"
+              aria-pressed="true"
+            >
+              <span class="toggle-dot" aria-hidden="true"></span>
+              <span class="toggle-text">Sound: ON</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-watch-ai-start"
+              class="pill-toggle"
+              aria-pressed="false"
+            >
+              <span class="toggle-dot" aria-hidden="true"></span>
+              <span class="toggle-text">Watch AI Play: OFF</span>
+            </button>
+          </div>
+
+          <!-- Big Play Button -->
+          <button type="button" id="btn-play" class="cta-play-btn">
+            <span>Play Now</span>
+            <span class="btn-arrow" aria-hidden="true">▶</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GAME SECTION -->
+    <section id="game-section" class="section game-section" aria-label="Game Arena">
+      <div class="game-layout">
+        <!-- Canvas Board -->
+        <div class="canvas-stage glass-card">
+          <canvas
+            id="game-canvas"
+            width="480"
+            height="680"
+            tabindex="0"
+            aria-label="Pop Orbit bubble shooter canvas. Use mouse, touch, or left and right arrow keys to aim, and Space or click to shoot."
+          ></canvas>
+
+          <!-- AI Hint Banner -->
+          <div id="ai-hint-banner" class="stage-toast hidden" role="status" aria-live="polite">
+            <span class="toast-badge">AI Coach</span>
+            <span id="ai-hint-text">Aim here!</span>
+          </div>
+
+          <!-- Level Clear Banner -->
+          <div id="level-banner" class="stage-banner hidden" role="status" aria-live="polite">
+            <h2 id="level-banner-title">Level Clear!</h2>
+            <p id="level-banner-sub">Get ready for the next orbit...</p>
+          </div>
+
+          <!-- Pause Overlay -->
+          <div id="pause-overlay" class="stage-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+            <div class="modal-inner glass-card">
+              <h2 id="pause-title">Game Paused</h2>
+              <p>Take a breather. Your orbit is waiting.</p>
+              <div class="modal-actions">
+                <button type="button" id="btn-resume" class="pill-btn primary">Resume</button>
+                <button type="button" id="btn-restart-pause" class="pill-btn secondary">Restart</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Game Over Modal -->
+          <div id="gameover-modal" class="stage-modal hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+            <div class="modal-inner glass-card">
+              <p class="modal-eyebrow" id="gameover-badge">Orbit Full</p>
+              <h2 id="gameover-title">Game Over!</h2>
+              <div class="gameover-scores">
+                <div class="go-stat">
+                  <span class="go-label">Final Score</span>
+                  <strong id="go-final-score">0</strong>
+                </div>
+                <div class="go-stat">
+                  <span class="go-label">Best Score</span>
+                  <strong id="go-best-score">0</strong>
+                </div>
+              </div>
+              <div class="gameover-details">
+                <div><span>Level</span><strong id="go-level">1</strong></div>
+                <div><span>Accuracy</span><strong id="go-accuracy">0%</strong></div>
+                <div><span>Max Combo</span><strong id="go-combo">0x</strong></div>
+                <div><span>Popped</span><strong id="go-popped">0</strong></div>
+              </div>
+              <div class="modal-actions">
+                <button type="button" id="btn-play-again" class="cta-play-btn small">Play Again</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side Panel (Desktop) / Top-Bottom Bar (Mobile) -->
+        <aside class="hud-panel glass-card" aria-label="Game stats and controls">
+          <!-- Primary Stats Grid -->
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Score</span>
+              <strong id="hud-score" class="stat-value">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Best</span>
+              <strong id="hud-highscore" class="stat-value">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Level</span>
+              <strong id="hud-level" class="stat-value">1</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Combo</span>
+              <strong id="hud-combo" class="stat-value combo-val">1x</strong>
+            </div>
+          </div>
+
+          <!-- Next Bubble & Row Countdown -->
+          <div class="next-row-wrap">
+            <div class="next-preview-box">
+              <span class="stat-label">Next</span>
+              <canvas id="next-bubble-canvas" width="56" height="56" aria-label="Next bubble color preview"></canvas>
+            </div>
+            <div class="miss-meter-box">
+              <div class="miss-header">
+                <span class="stat-label">Ceiling Drop</span>
+                <span id="miss-counter-text" class="miss-count">5 shots</span>
+              </div>
+              <div class="miss-dots" id="miss-dots" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="hud-actions">
+            <button type="button" id="btn-hint" class="pill-btn accent hint-btn" aria-label="Get AI Coach hint">
+              <span>✨ AI Hint</span>
+              <span id="hint-count" class="badge-count">3</span>
+            </button>
+            <div class="hud-sub-actions">
+              <button type="button" id="btn-pause" class="pill-btn secondary" aria-label="Pause game">
+                ⏸ Pause
+              </button>
+              <button type="button" id="btn-restart" class="pill-btn secondary" aria-label="Restart game">
+                ↻ Restart
+              </button>
+              <button type="button" id="btn-sound-hud" class="pill-btn secondary" aria-pressed="true" aria-label="Toggle sound">
+                🔊 Sound
+              </button>
+            </div>
+            <button type="button" id="btn-watch-ai-hud" class="pill-btn ghost-toggle" aria-pressed="false">
+              🤖 Watch AI Play: OFF
+            </button>
+          </div>
+
+          <!-- Adaptive Difficulty Meter -->
+          <div class="ai-meter-card">
+            <div class="ai-meter-header">
+              <span class="stat-label">AI Difficulty</span>
+              <span id="ai-diff-badge" class="ai-diff-tag">Balanced</span>
+            </div>
+            <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" id="ai-meter-bar">
+              <div class="meter-fill" id="ai-meter-fill" style="width: 50%"></div>
+            </div>
+            <p id="ai-status-msg" class="ai-status-text">Warming up — play at your own pace!</p>
+          </div>
+
+          <!-- Watch AI Play Log Panel -->
+          <div id="ai-log-panel" class="ai-log-card hidden" aria-live="polite">
+            <div class="ai-log-header">
+              <span class="stat-label">🤖 AI Thought Log</span>
+              <span class="live-dot" aria-hidden="true"></span>
+            </div>
+            <ul id="ai-log-list" class="ai-log-list">
+              <li>Enable "Watch AI Play" to see live shot reasoning.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. HOW TO PLAY SECTION -->
+    <section id="how-to-play" class="section info-section">
+      <div class="section-header">
+        <h2>How to Play</h2>
+        <p>Master the orbit in four quick steps — designed for mouse, touch, and keyboard.</p>
+      </div>
+
+      <div class="cards-grid four-col">
+        <article class="glass-card info-card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="52" height="52">
+              <line x1="12" y1="52" x2="38" y2="26" stroke="#FFD23F" stroke-width="4" stroke-dasharray="5 5" stroke-linecap="round"/>
+              <line x1="38" y1="26" x2="52" y2="12" stroke="#4CC9F0" stroke-width="4" stroke-dasharray="5 5" stroke-linecap="round"/>
+              <circle cx="12" cy="52" r="8" fill="#FF5C7A"/>
+              <circle cx="38" cy="26" r="4" fill="#FFFFFF" opacity="0.9"/>
+            </svg>
+          </div>
+          <h3>1. Aim &amp; Bounce</h3>
+          <p>Move your mouse, drag your finger, or use <strong>← / →</strong> keys to aim. Bank shots off the side walls to reach tight spots.</p>
+        </article>
+
+        <article class="glass-card info-card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="52" height="52">
+              <circle cx="22" cy="24" r="11" fill="#3DDC97"/>
+              <circle cx="42" cy="24" r="11" fill="#3DDC97"/>
+              <circle cx="32" cy="40" r="11" fill="#3DDC97"/>
+              <path d="M22 20 L25 26 L19 26 Z" fill="#fff" opacity="0.85"/>
+              <path d="M42 20 L45 26 L39 26 Z" fill="#fff" opacity="0.85"/>
+              <path d="M32 36 L35 42 L29 42 Z" fill="#fff" opacity="0.85"/>
+            </svg>
+          </div>
+          <h3>2. Match 3+ Colors</h3>
+          <p>Click, tap, or press <strong>Space</strong> to launch. Connect 3 or more matching bubbles (each has a unique shape too!) to pop them.</p>
+        </article>
+
+        <article class="glass-card info-card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="52" height="52">
+              <circle cx="22" cy="18" r="9" fill="#A66BFF" opacity="0.45"/>
+              <circle cx="42" cy="18" r="9" fill="#FF9F43" opacity="0.45"/>
+              <circle cx="24" cy="44" r="9" fill="#4CC9F0"/>
+              <circle cx="42" cy="48" r="9" fill="#FFD23F"/>
+              <path d="M24 28 L24 34 M42 28 L42 36" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>3. Drop Clusters</h3>
+          <p>Popping upper bubbles cuts off everything hanging below them. Dropped clusters rain down for huge bonus points!</p>
+        </article>
+
+        <article class="glass-card info-card">
+          <div class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="52" height="52">
+              <line x1="8" y1="44" x2="56" y2="44" stroke="#FF5C7A" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round"/>
+              <circle cx="22" cy="26" r="10" fill="#FF9F43"/>
+              <circle cx="42" cy="26" r="10" fill="#A66BFF"/>
+              <path d="M32 10 L32 34 M26 28 L32 34 L38 28" stroke="#FFD23F" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>4. Guard the Line</h3>
+          <p>Missing shots lowers the ceiling. Keep clearing bubbles before any row crosses the glowing danger line at the bottom!</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. MEET THE AI SECTION -->
+    <section id="meet-ai" class="section info-section">
+      <div class="section-header">
+        <h2>Meet the AI</h2>
+        <p>Three smart systems work together under the hood — and you can watch them react live.</p>
+      </div>
+
+      <!-- Live Telemetry Strip -->
+      <div class="glass-card telemetry-strip" aria-label="Live AI statistics from current game">
+        <div class="tele-item">
+          <span class="tele-label">Shot Accuracy</span>
+          <strong id="live-accuracy" class="tele-val">0%</strong>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">AI Difficulty</span>
+          <strong id="live-difficulty" class="tele-val">Balanced</strong>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">Hints Used</span>
+          <strong id="live-hints-used" class="tele-val">0</strong>
+        </div>
+        <div class="tele-item">
+          <span class="tele-label">Skill Score</span>
+          <strong id="live-skill-score" class="tele-val">50 / 100</strong>
+        </div>
+      </div>
+
+      <div class="cards-grid three-col">
+        <article class="glass-card info-card">
+          <span class="feature-tag">01 · AI Coach</span>
+          <h3>1° Raycast Simulation</h3>
+          <p>
+            Press <strong>AI Hint</strong> and the coach simulates every launch angle in 1-degree steps — including wall bounces. It scores each landing spot by match size, floating cluster drops, color-clearing progress, and danger-line relief.
+          </p>
+        </article>
+
+        <article class="glass-card info-card">
+          <span class="feature-tag">02 · Adaptive Difficulty</span>
+          <h3>Real-Time Skill Tracking</h3>
+          <p>
+            The AI tracks your last 10 shots (pop accuracy, shot speed, and combo streaks) to compute a live skill score. Struggling? It eases ceiling drops and trims active colors. On a hot streak? It ramps up the challenge.
+          </p>
+        </article>
+
+        <article class="glass-card info-card">
+          <span class="feature-tag">03 · Smart Queue</span>
+          <h3>Board-Aware Colors</h3>
+          <p>
+            No more impossible colors! The queue only picks colors still on the board, and when you're in a tight spot it boosts the odds of dealing a color that sets up an immediate match — while keeping things playful and surprising.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner glass-card">
+      <p><strong>Pop Orbit</strong> — Aim. Pop. Outsmart the AI.</p>
+      <p class="footer-sub">Built with plain HTML5 Canvas, CSS Glassmorphism &amp; Vanilla JavaScript. No frameworks, no build step.</p>
+    </div>
+  </footer>
+
+  <script src="ai.js" defer></script>
+  <script src="game.js" defer></script>
+</body>
+</html>
